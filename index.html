@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WILD 现代社会生存图鉴 - 终极完整版</title>
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: #161f33;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #60a5fa;
+            --accent-hover: #3b82f6;
+            --success: #10b981;
+            --highlight: #c084fc;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        body { background-color: var(--bg-color); color: var(--text-main); display: flex; justify-content: center; min-height: 100vh; overflow-x: hidden;}
+        #app { width: 100%; max-width: 500px; background-color: var(--bg-color); position: relative; display: flex; flex-direction: column; min-height: 100vh;}
+        
+        /* Screens */
+        .screen { display: none; flex-direction: column; flex: 1; padding: 40px 24px; animation: fadeIn 0.5s ease-out; }
+        .screen.active { display: flex; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Start Screen */
+        .title-container { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+        .logo-placeholder { width: 80px; height: 80px; background: linear-gradient(135deg, var(--accent), var(--highlight)); border-radius: 20px; margin-bottom: 24px; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 900; box-shadow: 0 10px 30px rgba(96, 165, 250, 0.3); transform: rotate(45deg); }
+        .logo-placeholder span { transform: rotate(-45deg); color: white;}
+        .title { font-size: 34px; font-weight: 900; margin-bottom: 16px; background: linear-gradient(45deg, #60a5fa, #c084fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1.2;}
+        .subtitle { font-size: 15px; color: var(--text-muted); line-height: 1.7; margin-bottom: 40px; padding: 0 10px; }
+        .btn { background: linear-gradient(135deg, var(--accent), #4f46e5); color: white; border: none; padding: 18px 32px; font-size: 18px; font-weight: bold; border-radius: 99px; cursor: pointer; transition: all 0.2s; width: 100%; box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3); }
+        .btn:active { transform: scale(0.97); }
+
+        /* Question Screen */
+        .header-area { position: sticky; top: 0; background: var(--bg-color); z-index: 10; padding-top: 10px; padding-bottom: 20px;}
+        .progress-bar { width: 100%; height: 6px; background-color: rgba(255,255,255,0.05); border-radius: 3px; margin-bottom: 15px; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--highlight)); width: 0%; transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        .question-counter { font-size: 13px; color: var(--highlight); font-weight: 800; letter-spacing: 1px; }
+        .question-text { font-size: 19px; font-weight: 600; line-height: 1.6; margin-bottom: 30px; letter-spacing: 0.5px;}
+        .options { display: flex; flex-direction: column; gap: 16px; padding-bottom: 40px;}
+        .option-btn { background-color: var(--card-bg); border: 2px solid rgba(255,255,255,0.05); color: var(--text-main); padding: 22px 20px; border-radius: 16px; font-size: 16px; text-align: left; line-height: 1.5; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; }
+        .option-btn:hover { border-color: rgba(96, 165, 250, 0.5); transform: translateY(-2px); }
+        .option-btn:active { background-color: rgba(96, 165, 250, 0.2); border-color: var(--accent); transform: scale(0.98); }
+
+        /* Loading Screen */
+        .loading-container { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;}
+        .radar-spinner { width: 80px; height: 80px; border: 2px solid rgba(96, 165, 250, 0.2); border-radius: 50%; border-top-color: var(--accent); border-bottom-color: var(--highlight); animation: spin 1.5s cubic-bezier(0.68, -0.55, 0.265, 1.55) infinite; margin-bottom: 30px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loading-text { font-size: 16px; color: var(--text-main); font-weight: bold; letter-spacing: 1px; }
+
+        /* Result Screen */
+        .result-container { flex: 1; display: flex; flex-direction: column; align-items: center; padding-bottom: 60px;}
+        .result-image-container { width: 180px; height: 180px; margin: 10px auto 20px; border-radius: 50%; box-shadow: 0 0 40px rgba(192, 132, 252, 0.4); overflow: hidden; border: 4px solid var(--card-bg); position: relative; animation: float 6s ease-in-out infinite; background-color: #0b0f19; z-index: 2;}
+        @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-10px); } 100% { transform: translateY(0px); } }
+        .result-image-container img { width: 100%; height: 100%; object-fit: cover; }
+        
+        .result-code { font-size: 14px; color: var(--text-muted); font-weight: 800; margin-bottom: 5px; letter-spacing: 3px; }
+        .result-title { font-size: 42px; font-weight: 900; margin-bottom: 10px; background: linear-gradient(45deg, #f8fafc, #94a3b8); -webkit-background-clip: text; -webkit-text-fill-color: transparent;}
+        .result-tags { background: rgba(16, 185, 129, 0.1); color: var(--success); padding: 6px 16px; border-radius: 99px; font-weight: bold; font-size: 13px; margin-bottom: 25px; border: 1px solid rgba(16, 185, 129, 0.2);}
+        
+        .quote { font-style: italic; color: var(--highlight); text-align: center; font-size: 17px; margin: 10px 0 35px; font-weight: bold; line-height: 1.5; padding: 0 20px;}
+        
+        .result-card { background-color: var(--card-bg); border-radius: 20px; padding: 25px; margin-bottom: 20px; width: 100%; position: relative; overflow: hidden; border: 1px solid rgba(255,255,255,0.05); }
+        .card-title { font-size: 16px; font-weight: 800; color: var(--text-main); margin-bottom: 12px; display: flex; align-items: center;}
+        .card-title::before { content: ''; display: inline-block; width: 4px; height: 16px; background: var(--accent); margin-right: 10px; border-radius: 2px;}
+        .card-text { font-size: 15px; color: var(--text-muted); line-height: 1.8; }
+        
+        .share-btn { background: white; color: black; margin-top: 20px;}
+    </style>
+    <script src="https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+</head>
+<body>
+    <div id="app">
+        <!-- Start Screen -->
+        <div id="screen-start" class="screen active">
+            <div class="title-container">
+                <div class="logo-placeholder"><span>W</span></div>
+                <div class="title">WILD<br>现代社会生存图鉴</div>
+                <div class="subtitle">基于社会心理学与动物本能构建。<br>包含 36 道深度情境测试，精准测算你的内在精神图腾。请根据你的<b>第一直觉</b>作答。</div>
+                <button class="btn" onclick="startTest()">开启意识潜入</button>
+            </div>
+        </div>
+
+        <!-- Question Screen -->
+        <div id="screen-question" class="screen">
+            <div class="header-area">
+                <div class="progress-bar"><div id="progress" class="progress-fill"></div></div>
+                <div id="q-counter" class="question-counter">01 / 36</div>
+            </div>
+            <div id="q-text" class="question-text">加载中...</div>
+            <div class="options" id="options-container"></div>
+        </div>
+
+        <!-- Loading Screen -->
+        <div id="screen-loading" class="screen">
+            <div class="loading-container">
+                <div class="radar-spinner"></div>
+                <div id="loading-text" class="loading-text">正在提取行为动机...</div>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="screen-result" class="screen">
+            <div class="result-container">
+                <div class="result-image-container" id="r-image-wrapper">
+                    <!-- SVG图腾将由代码直接生成在这里 -->
+                </div>
+                <div id="r-code" class="result-code">WILD-TVCS</div>
+                <div id="r-title" class="result-title">雪豹</div>
+                <div id="r-tags" class="result-tags">降维打击者 / 精神极简</div>
+                
+                <div class="quote" id="r-quote">“我不合群，是因为这群里没有我想找的人。”</div>
+                
+                <div class="result-card" style="padding: 20px 10px 10px;">
+                    <div class="card-title" style="margin-left: 15px;">能量维度矩阵</div>
+                    <div id="r-radar" style="width: 100%; height: 280px; display: flex; justify-content: center; align-items: center; position: relative; z-index: 1;">
+                        <!-- 动态雷达图将生成在这里 -->
+                    </div>
+                </div>
+                
+                <div class="result-card">
+                    <div class="card-title">内在剖析</div>
+                    <div class="card-text" id="r-desc">性格描述...</div>
+                </div>
+                
+                <div class="result-card">
+                    <div class="card-title">社会生存技能</div>
+                    <div class="card-text" id="r-power">超能力描述...</div>
+                </div>
+                
+                <button id="btn-save" class="btn share-btn" onclick="downloadPoster()">保存专属图腾海报</button>
+                <button id="btn-restart" class="btn" style="background:transparent; box-shadow:none; color:var(--text-muted); font-size:15px;" onclick="resetTest()">重新测试</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 完整版 36 道情境题库
+        const questions = [
+            // W维度 (能量与领地) 9题
+            { d: 'W', text: '参加一个必须出席的熟人聚餐，饭局进行到一半时，你最常见的状态是：', opts: [{t: '感觉到电量逐渐耗尽，开始频繁看手机或借故去洗手间透气。', v: 'T'}, {t: '越聊越嗨，甚至开始主动提议“等会儿我们去哪儿续摊？”', v: 'R'}] },
+            { d: 'W', text: '连续出差一周，每天都在见客户，回家后的第一天周末，你倾向于：', opts: [{t: '拒绝一切邀约，拉上窗帘睡到自然醒，在家宅一天。', v: 'T'}, {t: '虽然很累，但还是想约亲密的朋友出来喝杯咖啡吐槽这周的奇葩事。', v: 'R'}] },
+            { d: 'W', text: '如果被困在一个没有人、没有网络，但风景极好、物资充足的度假屋里三天，你会：', opts: [{t: '觉得这是梦寐以求的灵魂放空之旅。', v: 'T'}, {t: '第一天觉得新鲜，第二天就开始觉得极度无聊，渴望有人说话。', v: 'R'}] },
+            { d: 'W', text: '如果有同事未经询问，直接拿起了你办公桌上的私人水杯看了一下，你会：', opts: [{t: '表面不说，但心里非常介意这种领地被侵犯的感觉。', v: 'T'}, {t: '觉得无所谓，可能只是好奇，顺口问他“怎么，觉得好看？”', v: 'R'}] },
+            { d: 'W', text: '在社交软件（如微信）上，你发朋友圈的频率和心态更接近：', opts: [{t: '很少发，或者仅部分人可见，更像是在记录隐秘生活。', v: 'T'}, {t: '经常分享，觉得有趣的事情就该让大家看到，喜欢互动。', v: 'R'}] },
+            { d: 'W', text: '下班路上遇到一个不是特别熟的同事也走同一条路，你会：', opts: [{t: '默默放慢脚步或者绕点远路，假装没看见，避免硬聊。', v: 'T'}, {t: '自然地打招呼，顺势结伴而行，随口聊聊工作或天气。', v: 'R'}] },
+            { d: 'W', text: '当你感到巨大的压力或悲伤时，你的“治愈机制”是：', opts: [{t: '一个人躲起来消化，不想被任何人看到脆弱的样子。', v: 'T'}, {t: '立刻找人倾诉，把事情说出来发泄出来之后就会好很多。', v: 'R'}] },
+            { d: 'W', text: '你更喜欢哪种类型的办公环境？', opts: [{t: '独立的小隔间或有挡板的工位，有绝对的私人空间。', v: 'T'}, {t: '完全开放式的长条桌，方便随时跟旁边的人讨论。', v: 'R'}] },
+            { d: 'W', text: '对待“独处”这个词，你的理解是：', opts: [{t: '独处是一种必需品，是我重新获得力量的唯一方式。', v: 'T'}, {t: '独处偶尔需要，但时间长了会让我觉得自己与世界脱节。', v: 'R'}] },
+            
+            // I维度 (感知与捕猎) 9题
+            { d: 'I', text: '当别人向你推荐一本好书或一部好剧时，你最希望听到怎样的推荐语？', opts: [{t: '“它的世界观非常庞大，探讨了底层的逻辑，极具颠覆性。”', v: 'V'}, {t: '“情节紧凑，主角智商在线，尤其是第3集那个细节太爽了。”', v: 'D'}] },
+            { d: 'I', text: '开会时，领导在上面长篇大论地讲述“公司未来五年的战略愿景”，你的反应：', opts: [{t: '听得津津有味，甚至开始脑补这个行业未来的宏大图景。', v: 'V'}, {t: '觉得有点虚，心里想“直接告诉我下个月的KPI怎么算就行”。', v: 'D'}] },
+            { d: 'I', text: '评价一张摄影作品，你更容易被打动的是：', opts: [{t: '照片传达出的某种难以言喻的意境、氛围或抽象的故事感。', v: 'V'}, {t: '照片清晰的构图、绝佳的光影捕捉、或被摄主体生动的微表情。', v: 'D'}] },
+            { d: 'I', text: '当你需要掌握一项新技能（比如使用一个复杂的软件）时，你习惯：', opts: [{t: '不看说明书，直接上手瞎点，靠直觉和整体逻辑摸索出用法。', v: 'V'}, {t: '老老实实找个教程，从第一步开始按部就班地跟着操作。', v: 'D'}] },
+            { d: 'I', text: '回忆昨天发生的事情，你的记忆模式通常是：', opts: [{t: '记住当时的整体感受、结论，或某人说话的态度（细节可能会记错）。', v: 'V'}, {t: '能精确回忆起原话怎么说、场景布置，甚至对方穿了什么衣服。', v: 'D'}] },
+            { d: 'I', text: '在和别人争论一个观点时，你更有力的武器是：', opts: [{t: '运用比喻、类比，或者指出对方逻辑底层的荒谬性。', v: 'V'}, {t: '甩出确凿的数据、具体的案例，用铁一般的事实让对方闭嘴。', v: 'D'}] },
+            { d: 'I', text: '设想你中了一千万大奖，辞职后的第一周，你满脑子想的是：', opts: [{t: '设想这笔钱如何改变人生轨迹，思考去创造什么样的新事业。', v: 'V'}, {t: '计划买看中很久的车、订最贵的餐厅、规划下个月的旅行。', v: 'D'}] },
+            { d: 'I', text: '你觉得以下哪种人更让人难以忍受？', opts: [{t: '缺乏想象力，眼光极其短浅，只看眼前利益的人。', v: 'V'}, {t: '整天满嘴跑火车，谈些虚无缥缈的理想，却不干实事的人。', v: 'D'}] },
+            { d: 'I', text: '当你在读一篇长文时，你的阅读习惯是：', opts: [{t: '喜欢一目十行，快速跳读，抓取核心论点和概念。', v: 'V'}, {t: '倾向于逐字逐句地读，生怕漏掉什么重要的细节信息。', v: 'D'}] },
+            
+            // L维度 (决策与社交) 9题
+            { d: 'L', text: '下属因为家里出了急事，导致一项重要工作搞砸了，给团队造成损失。作为主管：', opts: [{t: '理解他的难处，但失误就是失误，仍会按规定扣除绩效。', v: 'C'}, {t: '觉得情有可原，会帮他向上级求情，尽量减轻他的惩罚。', v: 'W'}] },
+            { d: 'L', text: '在群体讨论中，如果你的观点与大多数人冲突，但你确信自己是对的，你会：', opts: [{t: '坚持己见，用逻辑反驳他们，即使这会让气氛变得非常僵硬。', v: 'C'}, {t: '为了维护和谐的氛围，可能会软化语气，或暂时妥协保留意见。', v: 'W'}] },
+            { d: 'L', text: '你认为“一个好人”和“一个有能力的人”，哪一个评价对你来说更重要？', opts: [{t: '有能力的人。被认为“有用且专业”比“好相处”重要得多。', v: 'C'}, {t: '好人。人际关系的温暖和被人喜爱、信任对我来说更重要。', v: 'W'}] },
+            { d: 'L', text: '和伴侣或密友发生激烈争吵后，对方哭得很伤心，你的第一反应是：', opts: [{t: '感到无奈，希望对方先冷静下来，我们好理性分析是谁的错。', v: 'C'}, {t: '立刻心软，把对错抛到脑后，先上去拥抱并安抚对方情绪。', v: 'W'}] },
+            { d: 'L', text: '如果分配你去解雇一个平时对你很好，但确实能力不达标的员工，你会：', opts: [{t: '能公事公办，清晰地向他陈述解雇的客观理由。', v: 'C'}, {t: '感到极度内疚痛苦，甚至想向公司申请再给他一次机会。', v: 'W'}] },
+            { d: 'L', text: '当朋友向你抱怨TA遇到了渣男/渣女，你会怎么做？', opts: [{t: '帮TA分析对方的套路，指出TA的问题，并列出止损方案。', v: 'C'}, {t: '和TA一起大骂对方，陪TA喝酒哭泣，提供纯粹的情感支持。', v: 'W'}] },
+            { d: 'L', text: '观看那些极具争议的社会新闻法庭审判时，你的立场通常偏向：', opts: [{t: '法律就是法律，必须严格按条款判决，哪怕看似不近人情。', v: 'C'}, {t: '法外乎人情，如果被告有极度令人同情的苦衷，应宽大处理。', v: 'W'}] },
+            { d: 'L', text: '如果让你给自己的性格贴个标签，你觉得哪个更贴切？', opts: [{t: '犀利、客观、就事论事。', v: 'C'}, {t: '温暖、体贴、善解人意。', v: 'W'}] },
+            { d: 'L', text: '在团队合作中，你最反感听到哪句话？', opts: [{t: '“虽然搞砸了，但大家都很辛苦，没有功劳也有苦劳嘛。”', v: 'C'}, {t: '“别管他们怎么想，规矩怎么定我们就怎么来，得罪人就得罪人。”', v: 'W'}] },
+            
+            // D维度 (行动与巢穴) 9题
+            { d: 'D', text: '准备去超市采购本周生活用品前，你的常态是：', opts: [{t: '提前写好清单，进去直奔目标，买完就走。', v: 'S'}, {t: '随便逛逛，看到什么想吃的就拿，经常买计划外的东西。', v: 'F'}] },
+            { d: 'D', text: '距离一个重要的Deadline还有一周时间，你目前的状态多半是：', opts: [{t: '已经完成了一大半，正在按进度平稳推进，讨厌最后一天赶工。', v: 'S'}, {t: '还没怎么动笔。不到最后两天感受不到“灵感爆发的刺激感”。', v: 'F'}] },
+            { d: 'D', text: '你的电脑桌面或手机文件管理通常是怎样的？', opts: [{t: '分类清晰，不同项目建有层级文件夹，找东西只需几秒钟。', v: 'S'}, {t: '随手乱放，经常爆满，找东西全靠系统自带的搜索功能。', v: 'F'}] },
+            { d: 'D', text: '当你正在专注做一件事时，突然被临时插入的紧急任务打断，你的内心感受：', opts: [{t: '极其暴躁。非常讨厌计划被打破和多线程切换。', v: 'S'}, {t: '习以为常。立刻放下手头的事去处理新的，反正充满意外。', v: 'F'}] },
+            { d: 'D', text: '点外卖或去餐厅吃饭时，你的点单习惯：', opts: [{t: '有几家雷打不动的“安全牌”和固定菜品，不想承担踩雷风险。', v: 'S'}, {t: '喜欢尝试新开的店或奇怪的新菜式，就算难吃也是新体验。', v: 'F'}] },
+            { d: 'D', text: '如果周末没有任何安排，你会觉得：', opts: [{t: '有点空虚焦虑，会试图找点事做，或者提前规划下周工作。', v: 'S'}, {t: '太棒了！就喜欢这种什么都不用管、任由时间流逝的自由感。', v: 'F'}] },
+            { d: 'D', text: '对于“做决定”这件事，你的偏好是：', opts: [{t: '喜欢快速拍板定论，不喜欢事情一直悬而未决的状态。', v: 'S'}, {t: '喜欢一直保留选项（万一有更好的呢？），直到最后才做选择。', v: 'F'}] },
+            { d: 'D', text: '出门旅游，遇到一个著名景点排队人超级多，你会：', opts: [{t: '既然来都来了，而且这是计划内必须打卡的地方，排就排吧。', v: 'S'}, {t: '果断放弃，随便去旁边没人的小街巷溜达，觉得那样更有意思。', v: 'F'}] },
+            { d: 'D', text: '在你的人生观里，以下哪句话更让你认同？', opts: [{t: '凡事预则立，不预则废。命运掌握在有准备的人手里。', v: 'S'}, {t: '计划永远赶不上变化。拥抱未知，享受过程才是生命本质。', v: 'F'}] }
+        ];
+
+        // 矢量图腾生成引擎 (纯代码直接在网页中绘图)
+        function generateTotem(colorMain, colorSec, paths) {
+            return `<svg viewBox="0 0 200 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <filter id="glow-eff" x="-20%" y="-20%" width="140%" height="140%">
+                        <feGaussianBlur stdDeviation="6" result="blur"/>
+                        <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+                    </filter>
+                </defs>
+                <rect width="200" height="200" fill="#0b0f19"/>
+                <g filter="url(#glow-eff)">
+                    ${paths}
+                </g>
+            </svg>`;
+        }
+
+        // 8大灵兽图鉴与纯代码 SVG 图像数据
+        const animalDict = {
+            'TVCS': { name: '雪豹', svg: generateTotem('#60a5fa', '#94a3b8', '<polygon points="100,30 170,70 140,160 60,160 30,70" fill="none" stroke="#60a5fa" stroke-width="6"/><polygon points="100,60 130,110 100,160 70,110" fill="none" stroke="#94a3b8" stroke-width="2"/><circle cx="80" cy="105" r="4" fill="#fff"/><circle cx="120" cy="105" r="4" fill="#fff"/>'), tags: '降维打击者 / 精神极简主义', quote: '“我不合群，是因为这群里没有我想找的人。”', desc: '你是人群中安静的观察者。不合群不是因为你社恐，而是因为你的雷达早就洞穿了社交的本质。你极度理智，擅长用最少的力气击中问题的要害。你的生活拥有自己绝对的节奏和不可侵犯的秩序感。', power: '能在混乱中迅速抽丝剥茧，制定破局战略。不被情绪左右，是绝佳的危机处理专家和决策大脑。' },
+            'TVCF': { name: '藏狐', svg: generateTotem('#fb923c', '#fbbf24', '<rect x="50" y="60" width="100" height="80" rx="10" fill="none" stroke="#fb923c" stroke-width="6"/><polygon points="100,140 50,60 150,60" fill="none" stroke="#fbbf24" stroke-width="3"/><line x1="65" y1="90" x2="85" y2="90" stroke="#fff" stroke-width="4" stroke-linecap="round"/><line x1="115" y1="90" x2="135" y2="90" stroke="#fff" stroke-width="4" stroke-linecap="round"/>'), tags: '人间清醒大师 / 反精神内耗', quote: '“只要我没有道德，别人就绑架不了我。”', desc: '你拥有一张看破红尘的“厌世脸”。你其实看透了很多事，但往往懒得说穿。你讨厌被死板的规矩束缚，喜欢在规则的边缘游走。你把所有的力气都用在了刀刃上——绝不为不值得的人和事浪费一丝情绪。', power: '精准避开所有职场大饼，以最低能耗完成KPI。拥有极强的反PUA能力。' },
+            'TVWS': { name: '企换', svg: generateTotem('#38bdf8', '#e0f2fe', '<ellipse cx="100" cy="110" rx="50" ry="70" fill="none" stroke="#38bdf8" stroke-width="6"/><path d="M 70,110 Q 100,50 130,110" fill="none" stroke="#e0f2fe" stroke-width="4"/><circle cx="100" cy="90" r="6" fill="#fff"/>'), tags: '责任感担当 / 隐形操心命', quote: '“只要大家都没事，我就觉得很安心。”', desc: '你极其细心，能记住朋友随口提起的小事。你充满善意，总是习惯把别人的需求放在自己前面。你渴望安稳、有秩序的生活。在小圈子里，你是那个默默照顾大家、最靠谱的守护者。', power: '不可或缺的基石，零差错的执行力和完美的细节控。是最能让人产生信任感的神仙队友。' },
+            'TVWF': { name: '水豚', svg: generateTotem('#34d399', '#d97706', '<rect x="40" y="70" width="120" height="90" rx="40" fill="none" stroke="#34d399" stroke-width="6"/><path d="M 70,110 Q 100,140 130,110" fill="none" stroke="#d97706" stroke-width="3"/><line x1="75" y1="95" x2="85" y2="95" stroke="#fff" stroke-width="4" stroke-linecap="round"/><line x1="115" y1="95" x2="125" y2="95" stroke="#fff" stroke-width="4" stroke-linecap="round"/>'), tags: '顶级松弛感 / 随遇而安', quote: '“没关系，天塌下来有高个子顶着，我先躺会儿。”', desc: '你身上有一种让人忍不住想靠近的“治愈磁场”。你对世界没有强烈的控制欲，遇到突发状况你的第一反应通常是“算了，来都来了”。在别人眼中，你永远是情绪稳定、包容万物的存在。', power: '化解团队火药味的润滑剂，永远不会被压力压垮，因为你足够柔软且能包容万象。' },
+            'RVCS': { name: '雄鹰', svg: generateTotem('#c084fc', '#f87171', '<polygon points="50,40 150,40 100,160" fill="none" stroke="#c084fc" stroke-width="6"/><polygon points="70,40 130,40 100,100" fill="none" stroke="#f87171" stroke-width="3"/><circle cx="90" cy="70" r="5" fill="#fff"/><circle cx="110" cy="70" r="5" fill="#fff"/>'), tags: '天生领导者 / 目标粉碎机', quote: '“不要告诉我过程有多难，我只要结果。”', desc: '你是天生的掠食者。你从社交中汲取能量，拥有高瞻远瞩的宏大视野。一旦锁定目标，你会制定极其严密的计划，并用绝对理性和冷酷的手腕去执行。所有人都不得不佩服你的能力。', power: '带领团队冲锋陷阵，在绝境中撕开一条血路。极致的野心与极致的执行力的完美结合。' },
+            'RVCF': { name: '狼', svg: generateTotem('#e11d48', '#818cf8', '<polygon points="100,150 40,60 100,90 160,60" fill="none" stroke="#e11d48" stroke-width="6"/><polygon points="100,150 70,90 100,70 130,90" fill="none" stroke="#818cf8" stroke-width="3"/><circle cx="85" cy="85" r="4" fill="#fff"/><circle cx="115" cy="85" r="4" fill="#fff"/>'), tags: '绝对实用主义 / 街头智慧', quote: '“与其讲一万句大道理，不如告诉我怎么赚钱。”', desc: '你不在乎虚无缥缈的宏大概念，只看重眼前的利益和方法。在人群中你就像一匹准备出击的狼，不拘泥于死板的规则，极具随机应变的能力。说话直接，但句句都在点子上。', power: '极强的危机应对和临场发挥能力，实操落地第一名。永远能找到最省力、最有效的破局捷径。' },
+            'RVWS': { name: '海豚', svg: generateTotem('#2dd4bf', '#06b6d4', '<path d="M 30,150 C 60,100 100,50 170,80 C 130,130 90,170 30,150" fill="none" stroke="#2dd4bf" stroke-width="6"/><path d="M 60,120 Q 110,80 140,90" fill="none" stroke="#06b6d4" stroke-width="3"/><circle cx="130" cy="80" r="4" fill="#fff"/>'), tags: '社交中心 / 情绪价值提供机', quote: '“懂事，是我在社会游刃有余的最高级伪装。”', desc: '你是当之无愧的社交中心。你极其敏锐地捕捉周围人的情绪变化，并能本能地给出最得体的回应。你做事有章法和计划性，用极高的情商编织起庞大的关系网，让每个人觉得如沐春风。', power: '整合各方资源，搞定最难缠的客户和跨部门沟通。没有你拿不下的社交局。' },
+            'RVWF': { name: '极乐鸟', svg: generateTotem('#f472b6', '#fde047', '<path d="M 100,160 L 60,40 L 100,80 L 140,40 Z" fill="none" stroke="#f472b6" stroke-width="6"/><circle cx="100" cy="100" r="30" fill="none" stroke="#fde047" stroke-width="4"/><circle cx="100" cy="100" r="8" fill="#fff"/>'), tags: '及时行乐派 / 气氛组组长', quote: '“今朝有酒今朝醉，明天的烦恼明天再愁！”', desc: '你活在当下，享受此刻的每一分快乐。哪里有人群，哪里就有你充满活力的身影。你不喜欢被计划和规矩框死，觉得人生就是一场体验。你极具同理心，是大家公认的开心果。', power: '永远充满活力，是点燃团队士气和创意的火花。拥有让沉闷枯燥的工作瞬间变得有趣的超能力。' }
+        };
+
+        // 状态变量
+        let currentIndex = 0;
+        let scores = { W: {T:0, R:0}, I: {V:0, D:0}, L: {C:0, W:0}, D: {S:0, F:0} };
+
+        // 雷达图生成引擎
+        function generateRadarChart(scores) {
+            const data = [
+                { label: '领地(T)', val: scores.W.T },
+                { label: '直觉(V)', val: scores.I.V },
+                { label: '锋芒(C)', val: scores.L.C },
+                { label: '守序(S)', val: scores.D.S },
+                { label: '游猎(R)', val: scores.W.R },
+                { label: '实感(D)', val: scores.I.D },
+                { label: '温和(W)', val: scores.L.W },
+                { label: '灵动(F)', val: scores.D.F }
+            ];
+            
+            const cx = 150, cy = 150, maxR = 90;
+            let svg = `<svg viewBox="0 0 300 300" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">`;
+            
+            svg += `<defs>
+                <filter id="radar-glow" x="-20%" y="-20%" width="140%" height="140%">
+                    <feGaussianBlur stdDeviation="5" result="blur" />
+                    <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                </filter>
+            </defs>`;
+
+            // 绘制底图网格 (三层同心八边形)
+            for(let level=1; level<=3; level++) {
+                let r = maxR * (level/3);
+                let points = [];
+                for(let i=0; i<8; i++) {
+                    let angle = i * Math.PI / 4;
+                    points.push(`${cx + r * Math.sin(angle)},${cy - r * Math.cos(angle)}`);
+                }
+                svg += `<polygon points="${points.join(' ')}" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>`;
+            }
+            
+            // 绘制对角线与标签
+            for(let i=0; i<8; i++) {
+                let angle = i * Math.PI / 4;
+                let x2 = cx + maxR * Math.sin(angle);
+                let y2 = cy - maxR * Math.cos(angle);
+                svg += `<line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>`;
+                
+                let lx = cx + (maxR + 25) * Math.sin(angle);
+                let ly = cy - (maxR + 18) * Math.cos(angle);
+                let anchor = "middle";
+                if (Math.sin(angle) > 0.1) anchor = "start";
+                if (Math.sin(angle) < -0.1) anchor = "end";
+                
+                svg += `<text x="${lx}" y="${ly}" fill="rgba(255,255,255,0.7)" font-size="12" font-weight="bold" text-anchor="${anchor}" alignment-baseline="middle" letter-spacing="1">${data[i].label}</text>`;
+            }
+            
+            // 绘制数据结界阵纹
+            let dataPoints = [];
+            for(let i=0; i<8; i++) {
+                let angle = i * Math.PI / 4;
+                // 分数映射 (总分9分，保留15%基础半径避免缩成点，增强美感)
+                let r = maxR * (0.15 + (data[i].val / 9) * 0.85); 
+                dataPoints.push(`${cx + r * Math.sin(angle)},${cy - r * Math.cos(angle)}`);
+            }
+            
+            svg += `<polygon points="${dataPoints.join(' ')}" fill="rgba(192, 132, 252, 0.25)" stroke="#c084fc" stroke-width="2" filter="url(#radar-glow)"/>`;
+            
+            // 数据发光节点
+            for(let i=0; i<8; i++) {
+                let p = dataPoints[i].split(',');
+                svg += `<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#fff" filter="url(#radar-glow)"/>`;
+            }
+
+            svg += `</svg>`;
+            return svg;
+        }
+
+        // 页面切换
+        function switchScreen(id) {
+            document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        // 生成并下载海报
+        function downloadPoster() {
+            const btnSave = document.getElementById('btn-save');
+            const btnRestart = document.getElementById('btn-restart');
+            
+            // 按钮状态变为正在生成
+            const originalText = btnSave.innerText;
+            btnSave.innerText = '正在凝聚图腾海报...';
+            
+            // 暂时隐藏底部按钮以免被拍进海报
+            btnSave.style.display = 'none';
+            btnRestart.style.display = 'none';
+
+            // 稍微放大一点点结果区域以便截图更完整
+            const container = document.querySelector('.result-container');
+            
+            html2canvas(container, {
+                backgroundColor: '#0b0f19', // 保持和背景色一致
+                scale: 2, // 提高生成的图片分辨率 (Retina级别)
+                useCORS: true 
+            }).then(canvas => {
+                // 恢复按钮显示
+                btnSave.style.display = 'block';
+                btnRestart.style.display = 'block';
+                btnSave.innerText = originalText;
+
+                // 触发下载
+                const link = document.createElement('a');
+                link.download = 'WILD-精神图腾.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            }).catch(err => {
+                console.error('海报生成失败', err);
+                btnSave.style.display = 'block';
+                btnRestart.style.display = 'block';
+                btnSave.innerText = '生成失败，请直接截图';
+            });
+        }
+
+        // 重新测试
+        function resetTest() {
+            scores = { W: {T:0, R:0}, I: {V:0, D:0}, L: {C:0, W:0}, D: {S:0, F:0} };
+            questions.sort(() => Math.random() - 0.5);
+            currentIndex = 0;
+            switchScreen('screen-start');
+        }
+
+        // 启动测试
+        function startTest() {
+            // 洗牌算法：打乱题目顺序，让答题体验更自然不具规律性
+            questions.sort(() => Math.random() - 0.5);
+            currentIndex = 0;
+            scores = { W: {T:0, R:0}, I: {V:0, D:0}, L: {C:0, W:0}, D: {S:0, F:0} };
+            switchScreen('screen-question');
+            renderQuestion();
+        }
+
+        // 渲染单题
+        function renderQuestion() {
+            const q = questions[currentIndex];
+            document.getElementById('q-counter').innerText = `${String(currentIndex + 1).padStart(2, '0')} / ${questions.length}`;
+            document.getElementById('progress').style.width = `${((currentIndex) / questions.length) * 100}%`;
+            document.getElementById('q-text').innerText = q.text;
+            
+            const optsContainer = document.getElementById('options-container');
+            optsContainer.innerHTML = '';
+            
+            q.opts.forEach(opt => {
+                const btn = document.createElement('div');
+                btn.className = 'option-btn';
+                btn.innerText = opt.t;
+                btn.onclick = () => handleAnswer(q.d, opt.v);
+                optsContainer.appendChild(btn);
+            });
+        }
+
+        // 答题处理
+        function handleAnswer(dimension, value) {
+            scores[dimension][value]++;
+            currentIndex++;
+            
+            if (currentIndex < questions.length) {
+                renderQuestion();
+            } else {
+                document.getElementById('progress').style.width = '100%';
+                calculateAndShowResult();
+            }
+        }
+
+        // 核心计分与结果呈现
+        function calculateAndShowResult() {
+            switchScreen('screen-loading');
+            
+            const loadingTexts = [
+                "正在提取行为动机...", 
+                "正在扫描深层潜意识网络...", 
+                "进行 16 维人格矩阵比对...", 
+                "正在具象化您的精神图腾..."
+            ];
+            let step = 0;
+            const textInterval = setInterval(() => {
+                step++;
+                if (step < loadingTexts.length) {
+                    document.getElementById('loading-text').innerText = loadingTexts[step];
+                }
+            }, 800);
+
+            setTimeout(() => {
+                clearInterval(textInterval);
+                
+                // 计算最高分字母
+                const resW = scores.W.T >= scores.W.R ? 'T' : 'R';
+                const resI = scores.I.V >= scores.I.D ? 'V' : 'D';
+                const resL = scores.L.C >= scores.L.W ? 'C' : 'W';
+                const resD = scores.D.S >= scores.D.F ? 'S' : 'F';
+                
+                const resultCode = `${resW}${resI}${resL}${resD}`;
+                
+                // 映射到8大图鉴字典 (容错处理：若部分组合被简化，将其向核心标签靠拢)
+                let lookupCode = resultCode;
+                if (!animalDict[lookupCode]) {
+                    // 当 D 维度实感较强，但未收录时，将其向 V 维度(宏观/核心策略)转化以完成匹配
+                    let fallbackCode = resW + 'V' + resL + resD;
+                    if(!animalDict[fallbackCode]){ fallbackCode = resW + 'V' + resL + 'S'; }
+                    lookupCode = animalDict[fallbackCode] ? fallbackCode : 'TVCS'; // 最终兜底
+                }
+
+                const animal = animalDict[lookupCode];
+                
+                // 填充最终数据 (注入纯代码 SVG 图腾)
+                document.getElementById('r-image-wrapper').innerHTML = animal.svg;
+                document.getElementById('r-code').innerText = '灵力波段：WILD-' + resultCode;
+                document.getElementById('r-radar').innerHTML = generateRadarChart(scores);
+                document.getElementById('r-title').innerText = animal.name;
+                document.getElementById('r-tags').innerText = animal.tags;
+                document.getElementById('r-quote').innerText = animal.quote;
+                document.getElementById('r-desc').innerText = animal.desc;
+                document.getElementById('r-power').innerText = animal.power;
+
+                switchScreen('screen-result');
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
